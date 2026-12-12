@@ -1,0 +1,14 @@
+# build output
+bin/
+dist/
+obj/
+artifacts/
+.vs/
+
+# local test output and registry backups
+test-output/
+backup/
+
+# runtime files written beside the exe
+*.trace.log
+*.settings.json

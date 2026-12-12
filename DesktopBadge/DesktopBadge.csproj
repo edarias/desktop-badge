@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    DesktopBadge.exe - tray icon (number) and optional corner label (name) for the current
+    Windows virtual desktop. Reads HKCU\...\Explorer\VirtualDesktops and waits on its change
+    notification: no polling, no admin, no undocumented Windows interfaces.
+
+    Build:  dotnet publish -c Release -o ..\bin
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>WorkStationSupport.DesktopBadge</RootNamespace>
+    <AssemblyName>DesktopBadge</AssemblyName>
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Version>1.0.0</Version>
+    <Product>DesktopBadge</Product>
+    <Description>Shows which Windows virtual desktop is active.</Description>
+  </PropertyGroup>
+
+</Project>
