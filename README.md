@@ -95,7 +95,7 @@ program cannot delete itself. It is safe to delete.
 | `DesktopBadge.exe --exit` | Ask the running tray app to exit. |
 | `DesktopBadge.exe --trace` | Run and log every event to `DesktopBadge.trace.log` beside the exe. |
 | `DesktopBadge.exe --dump FILE` | Write the desktop state as text and exit. |
-| `DesktopBadge.exe --render-png DIR` | Draw the icons and labels as PNG files and exit. |
+| `DesktopBadge.exe --render-png DIR [NAME...]` | Draw the icons and labels as PNG files and exit. With names, draws made-up desktops (how the images in `docs\` were made). |
 | `DesktopBadge.exe --setup` | Open the installer window (the portable exe can install itself this way). |
 | `DesktopBadge.exe --install --quiet` | Install or update with no window. |
 | `DesktopBadge.exe --uninstall --quiet` | Remove with no window. |

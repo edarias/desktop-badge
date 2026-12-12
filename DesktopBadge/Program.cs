@@ -15,7 +15,8 @@ namespace WorkStationSupport.DesktopBadge
     ///   DesktopBadge.exe --goto N           jump to desktop N (logs to DesktopBadge.trace.log)
     ///   DesktopBadge.exe --exit            ask the running instance to exit
     ///   DesktopBadge.exe --dump FILE       write the desktop state as text to FILE and exit
-    ///   DesktopBadge.exe --render-png DIR   draw the icons and labels as PNG files in DIR and exit
+    ///   DesktopBadge.exe --render-png DIR [NAME...]  draw the icons and labels as PNG files in DIR and
+    ///                                       exit; with names, of made-up desktops with those names
     /// The exe is also its own installer; see <see cref="SetupCommands"/> for --setup, --install, --uninstall.
     /// </summary>
     public static class Program
@@ -37,9 +38,11 @@ namespace WorkStationSupport.DesktopBadge
                 return Dump(args[1]);
             }
 
-            if (args.Length == 2 && args[0] == "--render-png")
+            if (args.Length >= 2 && args[0] == "--render-png")
             {
-                return RenderPng(args[1]);
+                var names = new string[args.Length - 2];
+                Array.Copy(args, 2, names, 0, names.Length);
+                return RenderPng(args[1], names);
             }
 
             int? setupResult = SetupCommands.TryRun(args);
@@ -110,13 +113,27 @@ namespace WorkStationSupport.DesktopBadge
             return ExitCodes.Ok;
         }
 
-        private static int RenderPng(string directory)
+        /// <summary>
+        /// Draws the icons and labels of your desktops, or of made-up desktops when names are given
+        /// (used for the sample images in docs\).
+        /// </summary>
+        private static int RenderPng(string directory, string[] names)
         {
+            List<DesktopInfo> desktops = DesktopState.ReadAll();
+            if (names.Length > 0)
+            {
+                desktops = new List<DesktopInfo>();
+                for (int i = 0; i < names.Length; i++)
+                {
+                    desktops.Add(new DesktopInfo(Guid.Empty, i + 1, names.Length, names[i]));
+                }
+            }
+
             Directory.CreateDirectory(directory);
             int dpi = SystemInformation.SmallIconSize.Width * 96 / 16;
             using (var font = new Font("Segoe UI Semibold", 11f))
             {
-                foreach (DesktopInfo desktop in DesktopState.ReadAll())
+                foreach (DesktopInfo desktop in desktops)
                 {
                     foreach (int pixels in new[] { 16, 20, 32 })
                     {

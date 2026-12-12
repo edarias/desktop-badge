@@ -27,7 +27,7 @@ namespace WorkStationSupport.DesktopBadge
         /// <summary>The name the user gave it, or "Desktop N" as Windows shows it.</summary>
         public string Name { get; }
 
-        /// <summary>"3 - Workstation" (with a middle dot) for a named desktop, "Desktop 5" otherwise.</summary>
+        /// <summary>"3 - Personal" (with a middle dot) for a named desktop, "Desktop 5" otherwise.</summary>
         public string Caption
         {
             get { return HasCustomName ? Number + " · " + Name : Name; }
