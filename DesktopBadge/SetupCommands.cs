@@ -1,27 +1,26 @@
 using System;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.IO;
 using System.Windows.Forms;
 
-namespace WorkStationSupport.DesktopBadgeSetup
+namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
-    /// Entry point. Usage:
-    ///   DesktopBadgeSetup.exe                       show the installer window
-    ///   DesktopBadgeSetup.exe --uninstall           ask, then remove (used by Installed apps)
-    ///   DesktopBadgeSetup.exe --uninstall --quiet   remove without any window
-    ///   DesktopBadgeSetup.exe --install --quiet     install with sign-in start, without starting it
-    ///   DesktopBadgeSetup.exe --render-png FILE     draw the installer window to FILE and exit
+    /// The installer side of the exe. DesktopBadge is its own installer, so the download is one
+    /// file: when the exe is named like a setup file (DesktopBadge-Setup-1.0.1.exe) or gets
+    /// --setup, it shows the installer window instead of starting the tray app.
+    ///
+    ///   --setup                 show the installer window
+    ///   --install --quiet       install with sign-in start, without a window, without starting it
+    ///   --uninstall [--quiet]   remove (Installed apps runs this); asks first unless --quiet
+    ///   --render-setup-png FILE draw the installer window to FILE and exit (test aid)
     /// </summary>
-    public static class Program
+    internal static class SetupCommands
     {
-        [STAThread]
-        public static int Main(string[] args)
+        /// <summary>Returns the exit code when the arguments were a setup command, otherwise null.</summary>
+        public static int? TryRun(string[] args)
         {
-            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-
             bool quiet = Array.IndexOf(args, "--quiet") >= 0;
 
             if (Array.IndexOf(args, "--uninstall") >= 0)
@@ -34,13 +33,25 @@ namespace WorkStationSupport.DesktopBadgeSetup
                 return Run(delegate { new Installer().Install(true, false); });
             }
 
-            if (args.Length == 2 && args[0] == "--render-png")
+            if (args.Length == 2 && args[0] == "--render-setup-png")
             {
                 return RenderPng(args[1]);
             }
 
-            Application.Run(new SetupForm());
-            return ExitCodes.Ok;
+            if (Array.IndexOf(args, "--setup") >= 0 || (args.Length == 0 && HasSetupName()))
+            {
+                Application.Run(new SetupForm());
+                return ExitCodes.Ok;
+            }
+
+            return null;
+        }
+
+        private static bool HasSetupName()
+        {
+            string? path = Environment.ProcessPath;
+            return path != null
+                && Path.GetFileNameWithoutExtension(path).IndexOf("setup", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static int Uninstall(bool quiet)
@@ -85,7 +96,7 @@ namespace WorkStationSupport.DesktopBadgeSetup
             }
         }
 
-        /// <summary>Test aid: shows the window fully transparent, draws it to a PNG, and exits.</summary>
+        /// <summary>Shows the window fully transparent, draws it to a PNG, and exits.</summary>
         private static int RenderPng(string file)
         {
             using (var form = new SetupForm())
@@ -104,11 +115,5 @@ namespace WorkStationSupport.DesktopBadgeSetup
 
             return ExitCodes.Ok;
         }
-    }
-
-    public static class ExitCodes
-    {
-        public const int Ok = 0;
-        public const int Failed = 1;
     }
 }

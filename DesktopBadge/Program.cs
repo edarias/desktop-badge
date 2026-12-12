@@ -16,6 +16,7 @@ namespace WorkStationSupport.DesktopBadge
     ///   DesktopBadge.exe --exit            ask the running instance to exit
     ///   DesktopBadge.exe --dump FILE       write the desktop state as text to FILE and exit
     ///   DesktopBadge.exe --render-png DIR   draw the icons and labels as PNG files in DIR and exit
+    /// The exe is also its own installer; see <see cref="SetupCommands"/> for --setup, --install, --uninstall.
     /// </summary>
     public static class Program
     {
@@ -39,6 +40,12 @@ namespace WorkStationSupport.DesktopBadge
             if (args.Length == 2 && args[0] == "--render-png")
             {
                 return RenderPng(args[1]);
+            }
+
+            int? setupResult = SetupCommands.TryRun(args);
+            if (setupResult.HasValue)
+            {
+                return setupResult.Value;
             }
 
             if (args.Length == 1 && args[0] == "--exit")
@@ -135,6 +142,7 @@ namespace WorkStationSupport.DesktopBadge
     public static class ExitCodes
     {
         public const int Ok = 0;
+        public const int Failed = 1;
         public const int AlreadyRunning = 3;
         public const int NotReached = 4;
     }

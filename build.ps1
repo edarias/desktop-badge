@@ -3,10 +3,10 @@
     Builds the DesktopBadge release files into .\dist.
 
 .DESCRIPTION
-    Publishes DesktopBadge.exe and DesktopBadgeSetup.exe as single, self-contained files (.NET is
-    inside, so nothing else has to be installed) and writes:
+    Publishes DesktopBadge.exe as a single, self-contained file (.NET is inside, so nothing else
+    has to be installed) and writes:
 
-        dist\DesktopBadge-Setup-<version>.exe      per-user installer
+        dist\DesktopBadge-Setup-<version>.exe      the same exe; under this name it opens the installer
         dist\DesktopBadge-<version>-portable.zip   DesktopBadge.exe alone, runs from anywhere
 
     The version comes from DesktopBadge\DesktopBadge.csproj. The SHA-256 of both files is printed
@@ -34,14 +34,14 @@ $version = ($project.Project.PropertyGroup | Where-Object { $_.Version } | Selec
 if (-not $version) { throw 'No <Version> found in DesktopBadge.csproj.' }
 
 function Invoke-Publish {
-    param([string]$Project, [string]$Output, [string[]]$Extra = @())
+    param([string]$Project, [string]$Output)
 
     $arguments = @(
         'publish', $Project, '-c', $Configuration, '-r', 'win-x64', '--self-contained', 'true',
         '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
         '-p:EnableCompressionInSingleFile=true', '-p:DebugType=none',
         '-o', $Output, '-nologo', '-v', 'q'
-    ) + $Extra
+    )
     & dotnet @arguments
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $Project (exit $LASTEXITCODE)." }
 }
@@ -49,17 +49,15 @@ function Invoke-Publish {
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $dist | Out-Null
 
-# The app first: the installer carries it as an embedded resource.
+# One exe is both the app and its installer, so one publish makes both downloads.
 $appDir = Join-Path $stage 'app'
 Invoke-Publish (Join-Path $root 'DesktopBadge\DesktopBadge.csproj') $appDir
 $appExe = Join-Path $appDir 'DesktopBadge.exe'
 
-$setupDir = Join-Path $stage 'setup'
-Invoke-Publish (Join-Path $root 'DesktopBadgeSetup\DesktopBadgeSetup.csproj') $setupDir @("-p:BadgeExe=$appExe")
-
+# The setup download is the same exe under a setup name: named like that, it opens the installer window.
 $setupOut = Join-Path $dist "DesktopBadge-Setup-$version.exe"
 $zipOut = Join-Path $dist "DesktopBadge-$version-portable.zip"
-Copy-Item (Join-Path $setupDir 'DesktopBadgeSetup.exe') $setupOut -Force
+Copy-Item $appExe $setupOut -Force
 if (Test-Path $zipOut) { Remove-Item $zipOut -Force }
 Compress-Archive -Path $appExe -DestinationPath $zipOut
 

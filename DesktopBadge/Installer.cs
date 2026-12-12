@@ -1,19 +1,20 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Reflection;
 using System.Threading;
 using Microsoft.Win32;
 
-namespace WorkStationSupport.DesktopBadgeSetup
+namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
-    /// Installs, updates and removes DesktopBadge for the current user. Everything is under
+    /// Installs, updates and removes DesktopBadge for the current user. The app is its own
+    /// installer: installing copies the running exe into the install folder. Everything is under
     /// %LOCALAPPDATA% and HKCU, so no step needs admin.
     /// </summary>
     internal sealed class Installer
     {
-        private const string AppResource = "DesktopBadge.exe";
+        private const int CopyAttempts = 20;
+        private const int CopyRetryMs = 250;
 
         public static string Version
         {
@@ -44,8 +45,8 @@ namespace WorkStationSupport.DesktopBadgeSetup
         {
             StopRunningBadge();
             Directory.CreateDirectory(InstallPaths.InstallDir);
-            ExtractApp();
-            CopySelf();
+            CopySelfAsApp();
+            RemoveLegacyFiles();
             WriteUninstallEntry();
             SetStartAtSignIn(startAtSignIn);
             StartMenuShortcut.Create(InstallPaths.AppExe, InstallPaths.InstallDir, "Shows which virtual desktop is active");
@@ -75,66 +76,64 @@ namespace WorkStationSupport.DesktopBadgeSetup
             }
         }
 
-        private static void ExtractApp()
-        {
-            Assembly assembly = typeof(Installer).Assembly;
-            using (Stream? source = assembly.GetManifestResourceStream(AppResource))
-            {
-                if (source == null)
-                {
-                    throw new InvalidOperationException("The installer does not contain " + AppResource + ".");
-                }
-
-                using (FileStream target = OpenForWrite(InstallPaths.AppExe))
-                {
-                    source.CopyTo(target);
-                }
-            }
-        }
-
         /// <summary>
-        /// Windows (or the security agent) can hold an exe for a moment after its process ends,
-        /// so a replace right after stopping the badge is retried for up to five seconds.
+        /// Copies the running exe to the install folder. Windows (or a security agent) can hold
+        /// the old exe for a moment after its process ends, so the copy is retried for five seconds.
         /// </summary>
-        private static FileStream OpenForWrite(string path)
-        {
-            for (int attempt = 1; ; attempt++)
-            {
-                try
-                {
-                    return new FileStream(path, FileMode.Create, FileAccess.Write);
-                }
-                catch (IOException) when (attempt < 20)
-                {
-                    Thread.Sleep(250);
-                }
-            }
-        }
-
-        /// <summary>Keeps a copy of this installer in the install folder; Installed apps uses it to uninstall.</summary>
-        private static void CopySelf()
+        private static void CopySelfAsApp()
         {
             string? self = Environment.ProcessPath;
-            if (self == null || SamePath(self, InstallPaths.SetupExe))
+            if (self == null)
+            {
+                throw new InvalidOperationException("Cannot find the path of the running program.");
+            }
+
+            if (SamePath(self, InstallPaths.AppExe))
             {
                 return;
             }
 
-            File.Copy(self, InstallPaths.SetupExe, true);
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    File.Copy(self, InstallPaths.AppExe, true);
+                    return;
+                }
+                catch (IOException) when (attempt < CopyAttempts)
+                {
+                    Thread.Sleep(CopyRetryMs);
+                }
+            }
+        }
+
+        private static void RemoveLegacyFiles()
+        {
+            try
+            {
+                File.Delete(InstallPaths.LegacySetupExe);
+            }
+            catch (IOException)
+            {
+                // Still in use (an update started from that old copy); it is harmless if it stays.
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
         }
 
         private static void WriteUninstallEntry()
         {
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(InstallPaths.UninstallKey))
             {
-                string setup = "\"" + InstallPaths.SetupExe + "\"";
+                string app = "\"" + InstallPaths.AppExe + "\"";
                 key.SetValue("DisplayName", InstallPaths.AppName);
                 key.SetValue("DisplayVersion", Version);
                 key.SetValue("Publisher", "edarias");
                 key.SetValue("InstallLocation", InstallPaths.InstallDir);
                 key.SetValue("DisplayIcon", InstallPaths.AppExe);
-                key.SetValue("UninstallString", setup + " --uninstall");
-                key.SetValue("QuietUninstallString", setup + " --uninstall --quiet");
+                key.SetValue("UninstallString", app + " --uninstall");
+                key.SetValue("QuietUninstallString", app + " --uninstall --quiet");
                 key.SetValue("NoModify", 1, RegistryValueKind.DWord);
                 key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
                 key.SetValue("EstimatedSize", InstalledKilobytes(), RegistryValueKind.DWord);
@@ -169,7 +168,8 @@ namespace WorkStationSupport.DesktopBadgeSetup
 
         /// <summary>
         /// Asks a running DesktopBadge to exit through its named event, then ends whatever is left.
-        /// Skipped in a test install so the test never touches the real, running badge.
+        /// This process is skipped: an uninstall runs as DesktopBadge.exe itself.
+        /// Skipped entirely in a test install so the test never touches the real, running badge.
         /// </summary>
         private static void StopRunningBadge()
         {
@@ -178,16 +178,22 @@ namespace WorkStationSupport.DesktopBadgeSetup
                 return;
             }
 
-            if (EventWaitHandle.TryOpenExisting(InstallPaths.ExitSignalName, out EventWaitHandle? signal))
+            if (EventWaitHandle.TryOpenExisting(Program.ExitSignalName, out EventWaitHandle? signal))
             {
                 signal.Set();
                 signal.Dispose();
             }
 
+            int self = Environment.ProcessId;
             foreach (Process process in Process.GetProcessesByName("DesktopBadge"))
             {
                 using (process)
                 {
+                    if (process.Id == self)
+                    {
+                        continue;
+                    }
+
                     try
                     {
                         if (!process.WaitForExit(3000))
@@ -211,12 +217,12 @@ namespace WorkStationSupport.DesktopBadgeSetup
         private static void MoveSelfOutOfInstallDir()
         {
             string? self = Environment.ProcessPath;
-            if (self == null || !SamePath(self, InstallPaths.SetupExe))
+            if (self == null || !SamePath(self, InstallPaths.AppExe))
             {
                 return;
             }
 
-            string parked = Path.Combine(Path.GetTempPath(), "DesktopBadgeSetup-removed-" + Guid.NewGuid().ToString("N") + ".exe");
+            string parked = Path.Combine(Path.GetTempPath(), "DesktopBadge-removed-" + Guid.NewGuid().ToString("N") + ".exe");
             File.Move(self, parked);
         }
 

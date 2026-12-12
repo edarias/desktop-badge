@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace WorkStationSupport.DesktopBadgeSetup
+namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
     /// Every place the installer touches. The DESKTOPBADGE_SETUP_TEST environment variable adds a
@@ -10,9 +10,6 @@ namespace WorkStationSupport.DesktopBadgeSetup
     internal static class InstallPaths
     {
         public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-
-        /// <summary>Must match Program.ExitSignalName in DesktopBadge.</summary>
-        public const string ExitSignalName = @"Local\WorkStationSupport.DesktopBadge.Exit";
 
         public static readonly string TestSuffix =
             Environment.GetEnvironmentVariable("DESKTOPBADGE_SETUP_TEST") ?? string.Empty;
@@ -41,7 +38,8 @@ namespace WorkStationSupport.DesktopBadgeSetup
             get { return Path.Combine(InstallDir, "DesktopBadge.exe"); }
         }
 
-        public static string SetupExe
+        /// <summary>Version 1.0.0 kept a separate installer copy here; removed on update.</summary>
+        public static string LegacySetupExe
         {
             get { return Path.Combine(InstallDir, "DesktopBadgeSetup.exe"); }
         }

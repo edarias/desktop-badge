@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace WorkStationSupport.DesktopBadgeSetup
+namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
     /// The one installer window: what it does, where it goes, two choices, Install / Uninstall / Close.

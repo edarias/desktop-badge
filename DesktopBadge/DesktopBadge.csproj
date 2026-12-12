@@ -2,10 +2,15 @@
 
   <!--
     DesktopBadge.exe - tray icon (number) and optional corner label (name) for the current
-    Windows virtual desktop. Reads HKCU\...\Explorer\VirtualDesktops and waits on its change
-    notification: no polling, no admin, no undocumented Windows interfaces.
+    Windows virtual desktop, plus Ctrl+Alt+Win+1..9 to jump to one. Reads
+    HKCU\...\Explorer\VirtualDesktops and waits on its change notification: no polling, no admin,
+    no undocumented Windows interfaces.
 
-    Build:  dotnet publish -c Release -o ..\bin
+    The exe is also its own per-user installer (DesktopBadge.exe - -setup, or the same file named
+    DesktopBadge-Setup-<version>.exe).
+
+    Build:          dotnet publish -c Release -o ..\bin
+    Release files:  ..\build.ps1
   -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -18,7 +23,7 @@
     <PublishSingleFile>true</PublishSingleFile>
     <SelfContained>false</SelfContained>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>DesktopBadge</Product>
     <Description>Shows which Windows virtual desktop is active.</Description>
   </PropertyGroup>

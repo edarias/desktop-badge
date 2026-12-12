@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
 
-namespace WorkStationSupport.DesktopBadgeSetup
+namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
     /// Creates and removes the per-user Start menu shortcut, through the Windows shell link object

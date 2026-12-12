@@ -64,9 +64,12 @@ It installs for the current user only:
 | Start menu shortcut | `DesktopBadge.lnk` in your Start menu Programs folder |
 | Installed apps entry | `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\DesktopBadge` |
 
+The installer and the app are the same file: installing copies it into the program folder as
+`DesktopBadge.exe`, so nothing else is unpacked or downloaded.
+
 Uninstall from Settings > Apps > Installed apps, or run the installer again and press Uninstall.
-The uninstaller leaves one small file in `%TEMP%` (`DesktopBadgeSetup-removed-*.exe`), because a
-running program cannot delete itself. It is safe to delete.
+The uninstaller leaves one file in `%TEMP%` (`DesktopBadge-removed-*.exe`), because a running
+program cannot delete itself. It is safe to delete.
 
 ## Using it
 
@@ -87,8 +90,9 @@ running program cannot delete itself. It is safe to delete.
 | `DesktopBadge.exe --trace` | Run and log every event to `DesktopBadge.trace.log` beside the exe. |
 | `DesktopBadge.exe --dump FILE` | Write the desktop state as text and exit. |
 | `DesktopBadge.exe --render-png DIR` | Draw the icons and labels as PNG files and exit. |
-| `DesktopBadgeSetup.exe --install --quiet` | Install or update with no window. |
-| `DesktopBadgeSetup.exe --uninstall --quiet` | Remove with no window. |
+| `DesktopBadge.exe --setup` | Open the installer window (the portable exe can install itself this way). |
+| `DesktopBadge.exe --install --quiet` | Install or update with no window. |
+| `DesktopBadge.exe --uninstall --quiet` | Remove with no window. |
 
 ## Limits
 
@@ -106,16 +110,12 @@ running program cannot delete itself. It is safe to delete.
 You don't need to build anything to use the app. To build from source, the only prerequisite is the
 [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
-**Build and run** (small exes that use the .NET runtime already on your PC; the app comes first,
-because the installer embeds it):
+**Build and run** (a small exe that uses the .NET runtime already on your PC):
 
 ```powershell
 cd DesktopBadge
 dotnet publish -c Release -o ..\bin
 ..\bin\DesktopBadge.exe
-
-cd ..\DesktopBadgeSetup
-dotnet publish -c Release -o ..\dist
 ```
 
 **Build the release files** (self-contained, .NET inside):
@@ -144,7 +144,7 @@ part: Windows marks scripts from the internet as blocked.
 | `DesktopBadge\HotkeyWindow.cs` | `Ctrl+Alt+Win+1..9`. |
 | `DesktopBadge\BadgeIcon.cs`, `NameLabel.cs` | Drawing the tray icon and the label. |
 | `DesktopBadge\BadgeApp.cs` | Tray menu and wiring. |
-| `DesktopBadgeSetup\Installer.cs` | Install, update, uninstall. |
+| `DesktopBadge\SetupCommands.cs`, `Installer.cs`, `SetupForm.cs` | The installer side of the same exe: install, update, uninstall. |
 
 ## License
 
