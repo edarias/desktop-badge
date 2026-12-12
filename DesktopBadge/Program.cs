@@ -71,6 +71,7 @@ namespace WorkStationSupport.DesktopBadge
                     return ExitCodes.AlreadyRunning;
                 }
 
+                UnpackCleanup.StartInBackground();
                 bool traceOn = Array.IndexOf(args, "--trace") >= 0;
                 using (var app = new BadgeApp(BadgeSettings.Load(), new TraceLog(traceOn)))
                 {

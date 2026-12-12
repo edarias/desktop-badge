@@ -38,8 +38,11 @@ function Invoke-Publish {
 
     $arguments = @(
         'publish', $Project, '-c', $Configuration, '-r', 'win-x64', '--self-contained', 'true',
-        '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
-        '-p:EnableCompressionInSingleFile=true', '-p:DebugType=none',
+        '-p:PublishSingleFile=true', '-p:EnableCompressionInSingleFile=true', '-p:DebugType=none',
+        # Unpack to %TEMP%\.net\DesktopBadge on first start instead of into memory on every start.
+        # Loading a compressed bundle in memory cost about 40 MB of private memory for as long as
+        # the tray app ran (54 MB against 12 MB); the unpacked files are shared and paged like any DLL.
+        '-p:IncludeAllContentForSelfExtract=true', '-p:NoWarn=NETSDK1244',
         '-o', $Output, '-nologo', '-v', 'q'
     )
     & dotnet @arguments

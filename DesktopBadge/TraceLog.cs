@@ -13,7 +13,7 @@ namespace WorkStationSupport.DesktopBadge
 
         public TraceLog(bool enabled)
         {
-            path = enabled ? Path.Combine(AppContext.BaseDirectory, "DesktopBadge.trace.log") : null;
+            path = enabled ? Path.Combine(AppFolder.Path,"DesktopBadge.trace.log") : null;
         }
 
         public void Write(string message)

@@ -25,7 +25,7 @@ namespace WorkStationSupport.DesktopBadge
 
         private static string FilePath
         {
-            get { return Path.Combine(AppContext.BaseDirectory, "DesktopBadge.settings.json"); }
+            get { return Path.Combine(AppFolder.Path,"DesktopBadge.settings.json"); }
         }
 
         public static BadgeSettings Load()

@@ -67,7 +67,13 @@ It installs for the current user only:
 The installer and the app are the same file: installing copies it into the program folder as
 `DesktopBadge.exe`, so nothing else is unpacked or downloaded.
 
+On first start the exe unpacks its .NET files to `%TEMP%\.net\DesktopBadge\` (about 105 MB) and runs
+from there. That keeps the download small and the running app light (about 12 MB of private memory;
+loading the packed files into memory instead cost about 40 MB more). If the folder is cleaned up it
+is unpacked again at the next start, and a new version removes the old version's folder.
+
 Uninstall from Settings > Apps > Installed apps, or run the installer again and press Uninstall.
+It does not remove that unpack folder; delete `%TEMP%\.net\DesktopBadge` yourself if you want it gone.
 The uninstaller leaves one file in `%TEMP%` (`DesktopBadge-removed-*.exe`), because a running
 program cannot delete itself. It is safe to delete.
 
