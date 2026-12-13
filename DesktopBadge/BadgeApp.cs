@@ -20,7 +20,7 @@ namespace WorkStationSupport.DesktopBadge
         private readonly DesktopFollower follower = new DesktopFollower();
         private readonly HotkeyWindow hotkeys = new HotkeyWindow();
         private readonly DesktopSwitcher switcher;
-        private readonly ToolStripMenuItem hotkeysItem = new ToolStripMenuItem("Desktop hotkeys (" + HotkeyWindow.KeysText + "number)");
+        private readonly ToolStripMenuItem hotkeysItem = new ToolStripMenuItem("Desktop hotkeys (" + HotkeyWindow.RangeText + ")");
         private readonly ToolStripMenuItem showLabelItem = new ToolStripMenuItem("Show name label");
         private readonly ToolStripMenuItem cornerMenu = new ToolStripMenuItem("Label position");
 

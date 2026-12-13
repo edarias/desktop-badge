@@ -2,7 +2,7 @@
 
   <!--
     DesktopBadge.exe - tray icon (number) and optional corner label (name) for the current
-    Windows virtual desktop, plus Ctrl+Alt+Win+1..9 to jump to one. Reads
+    Windows virtual desktop, plus Ctrl+F1..F9 to jump to one. Reads
     HKCU\...\Explorer\VirtualDesktops and waits on its change notification: no polling, no admin,
     no undocumented Windows interfaces.
 

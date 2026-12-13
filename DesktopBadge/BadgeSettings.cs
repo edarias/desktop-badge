@@ -20,7 +20,7 @@ namespace WorkStationSupport.DesktopBadge
 
         public LabelCorner Corner { get; set; } = LabelCorner.BottomRight;
 
-        /// <summary>Ctrl+Alt+Win+1..9 jump to that desktop.</summary>
+        /// <summary>Ctrl+F1..F9 jump to that desktop.</summary>
         public bool Hotkeys { get; set; } = true;
 
         private static string FilePath

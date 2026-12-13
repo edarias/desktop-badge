@@ -7,7 +7,7 @@ directly to desktop 3. DesktopBadge is a small tray app that adds both:
 
 - **Number in the tray**, one color per desktop: ![1](docs/icon-1-32.png) ![2](docs/icon-2-32.png) ![3](docs/icon-3-32.png)
 - **Name in a small corner label**, click-through and never in your way: ![label](docs/label-3.png)
-- **`Ctrl+Alt+Win+1` to `9`** jumps to that desktop. The tray menu lists the desktops by name too.
+- **`Ctrl+F1` to `Ctrl+F9`** jumps to that desktop. The tray menu lists the desktops by name too.
 
 It uses the names you gave your desktops in Task View. An unnamed desktop shows as "Desktop 5",
 as Windows does.
@@ -105,6 +105,9 @@ program cannot delete itself. It is safe to delete.
 - **Admin windows:** a jump does not work while an elevated window has focus. Windows does not
   deliver simulated keys there.
 - **`Win+Ctrl+number`** is not used for the hotkeys because Windows owns it (taskbar apps).
+- **`Ctrl+F1` to `Ctrl+F9`** belong to DesktopBadge while the hotkeys are on, so other programs do
+  not get them (for example `Ctrl+F4` to close a tab). Turn the hotkeys off in the tray menu to
+  give them back.
 - **The label** sits on the primary screen only.
 - **The registry key** this reads is not documented by Microsoft. It has kept its shape through
   Windows 11, but a future release could move it. If the number stops changing after a Windows
@@ -147,7 +150,7 @@ part: Windows marks scripts from the internet as blocked.
 | `DesktopBadge\DesktopState.cs` | Reads the desktops, their order and names from the registry. |
 | `DesktopBadge\DesktopWatcher.cs` | Registry change notification. |
 | `DesktopBadge\DesktopSwitcher.cs` | The jump: wait for key release, send the shortcut, verify. |
-| `DesktopBadge\HotkeyWindow.cs` | `Ctrl+Alt+Win+1..9`. |
+| `DesktopBadge\HotkeyWindow.cs` | `Ctrl+F1..F9`. |
 | `DesktopBadge\BadgeIcon.cs`, `NameLabel.cs` | Drawing the tray icon and the label. |
 | `DesktopBadge\BadgeApp.cs` | Tray menu and wiring. |
 | `DesktopBadge\SetupCommands.cs`, `Installer.cs`, `SetupForm.cs` | The installer side of the same exe: install, update, uninstall. |

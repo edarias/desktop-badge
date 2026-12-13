@@ -6,17 +6,17 @@ using System.Windows.Forms;
 namespace WorkStationSupport.DesktopBadge
 {
     /// <summary>
-    /// Registers Ctrl+Alt+Win+1..9 as system-wide hotkeys (RegisterHotKey: no keyboard hook) and
+    /// Registers Ctrl+F1..F9 as system-wide hotkeys (RegisterHotKey: no keyboard hook) and
     /// raises <see cref="Pressed"/> with the digit. Lives on a message-only window.
     /// </summary>
     internal sealed class HotkeyWindow : NativeWindow, IDisposable
     {
-        public const string KeysText = "Ctrl+Alt+Win+";
+        public const string KeysText = "Ctrl+F";
+        public const string RangeText = "Ctrl+F1 to F9";
 
         private const int WmHotkey = 0x0312;
-        private const uint ModAlt = 0x0001;
+        private const uint VkF1 = 0x70;
         private const uint ModControl = 0x0002;
-        private const uint ModWin = 0x0008;
         private const uint ModNoRepeat = 0x4000;
         private const int FirstDigit = 1;
         private const int LastDigit = 9;
@@ -50,8 +50,8 @@ namespace WorkStationSupport.DesktopBadge
                     continue;
                 }
 
-                uint key = (uint)('0' + digit);
-                if (RegisterHotKey(Handle, digit, ModControl | ModAlt | ModWin | ModNoRepeat, key))
+                uint key = VkF1 + (uint)(digit - FirstDigit);
+                if (RegisterHotKey(Handle, digit, ModControl | ModNoRepeat, key))
                 {
                     registered.Add(digit);
                 }
